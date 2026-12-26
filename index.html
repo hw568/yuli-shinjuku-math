@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080c17">
 <title>新宿決戰・無量共鬥｜玉小數學領域版</title><meta name="description" content="六年級上學期第八單元，解開間隔問題與數形規則，單人修練或加入全班共鬥。">
-<link rel="icon" href="data:,"><link rel="preload" href="./assets/scene1.webp" as="image"><link rel="preload" href="./assets/wordmark.webp" as="image"><link rel="stylesheet" href="./game.css?v=10"></head>
+<link rel="icon" href="data:,"><link rel="preload" href="./assets/scene1.webp" as="image"><link rel="preload" href="./assets/wordmark.webp" as="image"><link rel="stylesheet" href="./game.css?v=11"></head>
 <body class="home">
 <header>
 <div class="brand"><span class="crest"><i>術</i></span><div class="brandText"><b>玉小數學領域</b><small>YULI MATH RAID</small></div></div>
@@ -17,15 +17,15 @@
 <div class="subtitle"><i></i>無 量 共 鬥<i></i></div>
 <h1><img alt="新宿決戰" src="./assets/wordmark.webp"></h1>
 <p class="units">六上數學　<span>/</span>　8-1 間隔問題　<span>×</span>　8-2 數形規則</p>
-<div id="entryButtons"><button id="studentChoice" class="join big"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3l4 1 12 12-3 3L4 7zM14 21l7-7m-3 4 3 3M14.5 7.5 17 4l4-1-1 4-3.5 3.5M10 14l-5 5m-2 2 2-2m-2-5 7 7"/></svg>學生參戰</button><button id="practiceChoice" class="big"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 7l4 5-4 5-4-5z"/></svg>單人修練</button></div>
+<div id="entryButtons"><button id="studentChoice" class="big"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3l4 1 12 12-3 3L4 7zM14 21l7-7m-3 4 3 3M14.5 7.5 17 4l4-1-1 4-3.5 3.5M10 14l-5 5m-2 2 2-2m-2-5 7 7"/></svg><span>學生參戰<small>加入班級共鬥</small></span></button><button id="practiceChoice" class="join big"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 7l4 5-4 5-4-5z"/></svg><span><span id="storyStart">劇情闖關</span><small id="storyStartHint">單人 12 關・答對就前進</small></span></button><button class="big" id="drillChoice"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>自由修練<small>自選單元・固定對手</small></span></button></div>
 </div>
-<nav class="homeFoot"><button id="battlePreview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3v18l14-9z"/></svg>戰鬥預演</button><i></i><button id="guideBtn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6C8 3 5 4 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3 0-6-1-10 2v14"/></svg>玩法說明</button></nav>
+<nav class="homeFoot"><button id="recordsBtn">成就紀錄</button><i></i><button id="battlePreview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3v18l14-9z"/></svg>戰鬥預演</button><i></i><button id="guideBtn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6C8 3 5 4 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3 0-6-1-10 2v14"/></svg>玩法說明</button></nav>
 <footer>非官方同人教學作品　·　<a href="./font-license.txt" target="_blank" rel="noopener">授權資訊</a></footer>
 </section>
 <main id="raid" hidden>
 <div class="arenaColumn">
 <div class="battleFrame">
-<div class="arenaTop"><div class="duelHUD"><div class="duelist ally"><div id="heroBadge" class="duelPortrait"></div><div class="duelText"><small>咒術師陣營</small><b id="heroBadgeName">五條悟</b><span id="heroBadgeMode">六眼・戰鬥準備</span><span id="heroHpMini" class="heroHpMini hidden"></span></div></div><strong class="versus">VS</strong><div class="duelist rival"><div class="duelText"><small>特級首領</small><b id="bossName">兩面宿儺</b><span id="stage">01・初始型態</span></div><div id="bossBadge" class="duelPortrait"></div></div></div><div id="bossline" class="battleMeter"><div class="bosslabel"><b><span id="meterName">全場命中</span></b><span id="hitcount">0 / 300</span></div><div class="bossbar"><i id="bossfill"></i><em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="meterBottom"><div class="thresholds" id="thresholds"><span>初始</span><span>100</span><span>200</span><span>250</span><span id="targetLabel">300</span></div><div id="rebirthSummary" class="rebirthSummary">全場轉生 0 次</div></div></div></div>
+<div class="arenaTop"><div class="duelHUD"><div class="duelist ally"><div id="heroBadge" class="duelPortrait"></div><div class="duelText"><small>咒術師陣營</small><b id="heroBadgeName">五條悟</b><span id="heroBadgeMode">六眼・戰鬥準備</span><span id="heroHpMini" class="heroHpMini hidden"></span></div></div><strong class="versus">VS</strong><div class="duelist rival"><div class="duelText"><small>特級首領</small><b id="bossName">兩面宿儺</b><span id="stage">01・初始型態</span></div><div id="bossBadge" class="duelPortrait"></div></div></div><div id="bossline" class="battleMeter"><div class="bosslabel"><b><span id="meterName">全場命中</span></b><button id="switchStory" hidden>劇情闖關 →</button><span id="hitcount">0 / 300</span></div><div class="bossbar"><i id="bossfill"></i><em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="meterBottom"><div class="thresholds" id="thresholds"><span>初始</span><span>100</span><span>200</span><span>250</span><span id="targetLabel">300</span></div><div id="rebirthSummary" class="rebirthSummary">全場轉生 0 次</div></div></div></div>
 
 <section id="arena"><canvas id="city3d" aria-hidden="true"></canvas><canvas id="world" aria-label="即時格鬥戰場，可拖曳鏡頭"></canvas><div id="hitWord" aria-hidden="true"></div>
 <div id="cutin" class="cutin hidden" role="region" aria-label="漫畫劇情演出" aria-live="polite"><div class="cutHeader"><span class="cutSeries">新宿決戰</span><span id="cutChapter"></span><button id="closeCut" aria-label="關閉漫畫演出">略過</button></div><div class="cutSpread"><div id="cutMain" class="cutMain"><div class="cutArt" id="cutArt"></div><span class="shotCredit" id="cutMainName"></span></div><div id="cutSide" class="cutSide"><div id="cutReaction" class="cutReaction"></div><span id="reactionName" class="shotCredit"></span></div></div><div class="cutDialogue"><div class="speakerBlock"><span class="speakerRole" id="cutRole"></span><strong id="cutSpeaker"></strong></div><div class="lettering"><p id="cutLine" class="speechBubble"></p></div></div><div class="cutFooter"><span id="cutProgress">劇情分鏡</span><div id="cutDots" class="cutDots"></div><button id="cutNext" class="cutNext">繼續</button></div></div>
@@ -48,7 +48,7 @@
 <section id="pastPanel" hidden>
  <div class="chapterTop"><div id="archiveTitle" class="eyebrow"></div><button id="storyMusic" class="ghost">開啟配樂</button></div><div id="archiveNav"></div>
  <div id="archiveCard"></div>
- <div class="pastActions"><button id="archiveExit" class="ghost">回到修練</button><button id="pageForward" class="primary">下一格</button></div>
+ <div class="pastActions" id="readActions"><button id="archiveExit" class="ghost">上一格</button><button id="pageForward" class="ghost">下一格</button><button id="returnBattle" class="primary">回到答題</button></div>
  <p id="pageFoot" class="muted"></p>
  <details class="credits"><summary>劇情來源與玩法</summary>
  <p>本篇依漫畫時序整理至新宿決戰前。答題、招式、轉生與首領型態屬於遊戲演練，與故事事件分開。</p>
@@ -59,12 +59,12 @@
  <div id="awardsSummary"></div><p class="muted" id="recordTotal"></p>
  <h3>特殊劇情</h3><div id="secrets"></div><h3>成就圖鑑</h3><div id="achievements"></div><h3>最近 10 場</h3><div id="recent"></div>
 </section>
-<section id="soloForm"><div class="pastCover"><span>個人劇情　／　全 4 章</span><h2>決戰之前</h2><p>答對 12 題即可通關。點戰場上方的進度列，隨時回顧劇情。</p></div>
-<button id="resumeStory" class="primary" hidden>繼續劇情</button><div class="pastActions"><button class="primary" id="newStory">開始答題</button><button id="openAwards" class="ghost">成就紀錄</button></div>
-<p class="muted" id="saveNotice"></p><h3>自由修練</h3><p class="freeHint">自選單元，答對 12 題通關。自由修練不存檔。</p>
+<section id="soloForm"><div class="pastCover"><span>劇情闖關　／　4 章・12 關</span><h2>決戰之前</h2><p>答對一題前進一關，答錯留在原關換題再試。</p></div>
+<button id="resumeStory" class="primary" hidden>繼續劇情</button><div class="pastActions"><button class="primary" id="newStory">開始第 1 關・花御 →</button><button id="openAwards" class="ghost">成就紀錄</button></div>
+<p class="muted" id="saveNotice"></p><details id="drillOptions"><summary>自由修練<small>固定對戰宿儺</small></summary><p id="drillTitle">固定對戰宿儺</p><p class="freeHint">選一個單元開始。練習不存檔，也不會推進劇情。</p>
 <button class="range" data-solo="8-1"><span>8-1</span>間隔問題</button>
 <button class="range" data-solo="8-2"><span>8-2</span>數形規則</button>
-<button class="primary" data-solo="mix">混合修練</button></section>
+<button class="range" data-solo="mix"><span>混合</span>兩個單元</button></details><button id="chooseStory" class="ghost">想換對手？進入劇情闖關 →</button></section>
 <section id="prefsPanel"><div id="audioSettings"><span id="musicKind"></span><label>配樂音量<input type="range" id="soundLevel" min="0" max="100" value="38"></label><div class="pastActions"><button id="soundToggle">開啟配樂</button><button class="ghost" id="nextTrack" hidden>下一首</button><button class="ghost" id="chooseMusic">本機音樂</button><button id="originalMusic" class="ghost" hidden>換回原創</button></div></div><details id="castBook"><summary>角色圖庫　／　自選立繪</summary>
   <label>角色<select id="portraits"></select></label>
   <div id="slotRow"><img id="portraitThumb" alt="立繪預覽" hidden><div><p id="portraitNote" aria-live="polite"></p>
@@ -73,12 +73,12 @@
   <p>可選擇自己的角色圖，建議使用透明背景全身像。圖片只存於此瀏覽器，會同步套用到這個角色的出場畫面。</p>
  </details><label>戰場畫質<select id="quality"><option value="high">精緻 3D</option><option value="auto">自動調整</option><option value="low">省電 2D</option></select></label>
 <label class="switch"><input type="checkbox" id="motion">減少動態與鏡頭震動</label><label class="switch"><input type="checkbox" id="autoStory">共鬥自動播放章節漫畫</label><label class="switch"><input type="checkbox" id="chapterAuto">個人修練自動展開劇情</label><p class="muted" id="qualityNote">裝置不支援 WebGL 2 時會使用 2D 戰場。</p><button id="donePrefs" class="primary">完成</button></section>
-<section id="guide"><h3>全班共鬥</h3><p>教師選擇範圍、命中目標與變身條件。學生可直接加入，獨立作答。首領進入最終型態且命中達標就能獲勝。</p>
-<h3>單人修練</h3><p>「決戰之前」收錄澀谷事變到新宿決戰前的故事，取得成就可解鎖特殊劇情。自由修練可自選間隔問題、數形規則或混合。每答對 3 題推進一個階段，答對 12 題通關。</p>
+<section id="guide"><h3>劇情闖關</h3><p>選一個答案。答對後按「下一關」前進，答錯則按「本關再試」換一題。每 3 關一章，完成 12 關通關。隨時可按「看劇情」，再按「回到答題」繼續。</p><h3>自由修練</h3><p>自選單元，固定對戰宿儺。想換對手時，按戰場上方的「劇情闖關」。</p><h3>全班共鬥</h3><p>教師選擇範圍、命中目標與變身條件。學生可直接加入，獨立作答。首領進入最終型態且命中達標就能獲勝。</p>
+
 <h3>戰鬥與圖解</h3><p>點選圖解查看步驟，再選出答案。答對會出招，連續答對 3 題觸發黑閃，累計答對 10 題解鎖領域。答錯會受到反擊。五條倒下 4 次由乙骨接棒，乙骨再倒下 2 次進入五條型態。劇情模式依事件換人，各自累計。教師設定低於 7 次時使用短局規則。</p>
 <p class="muted">用 A、B、C、D 或數字 1 到 4 作答，按 Enter 進入下一題。拖曳戰場可以調整鏡頭。</p></section>
 <section id="storyPanel" class="panel story"><div class="storyHeading"><div><div class="eyebrow storyKicker"><span>劇情紀錄</span><span id="chapterIndex">第一幕 / 04</span></div><h2 id="storyTitle">序章・最強的約定</h2></div><button class="ghost" id="replayStory">重看分鏡</button></div><div id="storyStrip" class="storyStrip comicPage" aria-label="本幕漫畫分鏡"></div><div id="storyPageNav" aria-label="本幕分鏡選擇"></div><div id="storyNarrative"></div><p id="storyDesc">12 月 24 日，新宿。你和其他術師必須共同破解數學術式，援助五條悟。</p><div id="chapterRail"></div></section><section id="rosterPanel" class="panel roster"><div class="sectionHead"><div><div class="eyebrow">全場共鬥</div><h2>術師小隊</h2></div><span id="onlineCount" class="pill">0 / 300</span></div><div id="roster" class="rosterGrid"></div><div class="battlelog" id="battlelog"></div></section><section id="stages" class="panel stages"><div class="sectionHead"><div><div class="eyebrow">戰鬥進程</div><h2>宿儺四重型態</h2></div><span class="pill stagePill">BOSS</span></div><div id="stageCards"></div><p class="muted"><span id="gateIntro">每答對一題＝全班有效命中＋1。變身門檻由老師自訂，可依全場答對題數或轉生總次數解鎖；最終型態且命中達標後自動勝利結算。</span></p></section>
 </div><p id="entryError" role="alert"></p>
 </dialog>
 <div id="awardToast" role="status" hidden></div><dialog id="artViewer" aria-labelledby="artTitle"><div class="modalHead"><b id="artTitle"></b><button id="artClose" class="ghost">關閉大圖</button></div><img id="fullPage" alt=""></dialog>
-<script src="./game.js?v=10"></script></body></html>
+<script src="./game.js?v=11"></script></body></html>

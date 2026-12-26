@@ -813,31 +813,35 @@ function persistRun(){
   saveOk=true
  }catch{saveOk=false}
 }
-function soloMenu(){
- const saved=getSlot(),db=saga.get(),chapter=Math.min(4,1+Math.floor((Number(saved?.run.student?.correct)||0)/3));
+function soloMenu(drill=false){
+ const saved=getSlot(),db=saga.get();
+ $('drillOptions').open=drill;
+ $('soloForm').classList.toggle('drilling',drill);
  $('resumeStory').hidden=!saved;
- $('resumeStory').textContent='續玩第 '+chapter+' 章　'+past[chapter-1]?.title+'　'+(Number(saved?.run.student?.correct)||0)+'/12';
- $('newStory').textContent=saved?'重新開始':'開始答題';
+ $('resumeStory').textContent='繼續第 '+checkpointTitle(saved)+' →';
+ $('newStory').textContent=saved?'從第 1 關重來':'開始第 1 關・花御 →';
  $('openAwards').textContent='成就 '+saga.completed()+'/12　・　特殊劇情 '+extrasUnlocked(db).length+'/6';
- $('saveNotice').textContent=db.persistent?'劇情與成就自動儲存在此瀏覽器。內含原作劇情。':'目前無法儲存，關閉網頁後進度會消失。';
- openPanel('soloForm','單人修練')
+ $('saveNotice').textContent=db.persistent?'劇情進度與成就會自動存到這台裝置。':'目前無法儲存，關閉網頁後進度會消失。';
+ openPanel('soloForm',drill?'自由修練':'單人修練')
 }
 function beginCampaign(resume){
  if(session||pending)return;
  const saved=getSlot();
  if(!resume&&saved&&!confirm('要從第一章重新開始嗎？目前的劇情存檔會被取代，已取得的成就會保留。'))return;
  const run=createPractice('mix',true);let joined;
- try{joined=resume?run('resume',saved.run):run('join')}catch{$('entryError').textContent='這份存檔無法載入。你可以重新開始，既有成就會保留。';return}
+ try{joined=resume?run('resume',saved.run):run('join')}catch{soloMenu();$('entryError').textContent='這份存檔無法載入。你可以重新開始，既有成就會保留。';return}
  if(!resume)saga.resetRun();
  campaign=true;solo=run;justResumed=resume;const s=joined.state;
  document.body.classList.add('campaign');
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ window.scrollTo(0,0);
  if(resume){
   lastStage=visualStage=s.stage;lastRebirth=s.you.rebirth;
-  if(s.you.last){lastFeedback=s.game+':'+s.you.last.number;if(!saved.feedback&&s.you.hp>0)lastRecorded=lastFeedback}
-  pendingChapter=saved.pendingChapter===s.stage?s.stage:0
+  if(s.you.last){lastFeedback=s.game+':'+s.you.last.number;if((s.you.last.yes||!saved.feedback)&&s.you.hp>0)lastRecorded=lastFeedback}
+  pendingChapter=0
  }
- history.replaceState(null,'',location.pathname+'?practice=1');
  saveSession(joined,'student');justResumed=false;
+ if(resume&&saved.feedback&&s.you.last?.yes&&saved.pendingChapter===s.stage&&prefs.chapterAuto)showChapter(s.stage);
 }
 function extrasUnlocked(db){return extraPages.filter(([id,ch])=>db.earned[id]&&db.highestStage>=ch)}
 const numbered=n=>String(n).padStart(2,'0');
@@ -857,20 +861,23 @@ function drawChapter(n,page=0){
  $('archiveCard').innerHTML=storyCardContent(n,page);
  for(const b of $('archiveCard').querySelectorAll('[data-still]'))b.onclick=()=>enlarge(b.dataset.still,c.title+'・第 '+(page+1)+' 格');
  $('archiveNav').innerHTML=past.map((v,i)=>'<button data-past="'+i+'" aria-pressed="'+(n===i+1)+'" '+(i>=state.stage?'disabled':'')+'>'+numbered(i+1)+'<span>'+v.title+'</span></button>').join('');
- $('pageForward').textContent=page===3?(state.phase==='end'?'查看戰果':'回到修練'):'下一格';
- $('archiveExit').textContent=page>0?'上一格':state.phase==='end'?'查看戰果':'回到修練';
+ $('pageForward').disabled=page===3;
+ $('archiveExit').disabled=page===0;
+ $('returnBattle').textContent=state.phase==='end'?'查看戰果':state.you.hp<=0?'回去轉生':showing?nextStep(showing.last):'回到答題 →';
  $('archiveTitle').textContent='第 '+n+' 章　／　'+c.date;
  const last=n===4&&state.won;
- $('pageFoot').textContent=last?'四章完成。下一站是班級共鬥的新宿決戰。':'每答對一題就會推進事件。新角色採用原創立繪。「原作對照」可查看對應卷數。';
+ $('pageFoot').textContent=last?'四章完成。下一站是班級共鬥的新宿決戰。':'第 '+(page+1)+' / 4 格　・　翻頁可看劇情，答對才會過關。';
  modal.scrollTop=0;
 }
 function showChapter(n){
  openPanel('pastPanel','決戰之前',true);drawChapter(n);score.cue('story')
 }
-$('pageForward').onclick=()=>storyPage<3?drawChapter(chapterShown,storyPage+1):leaveModal();
-$('archiveExit').onclick=()=>storyPage>0?drawChapter(chapterShown,storyPage-1):leaveModal();
+$('pageForward').onclick=()=>{if(storyPage<3)drawChapter(chapterShown,storyPage+1)};
+$('archiveExit').onclick=()=>{if(storyPage>0)drawChapter(chapterShown,storyPage-1)};
+$('returnBattle').onclick=()=>{leaveModal();if(showing)nextQuestion()};
 $('archiveNav').onclick=e=>{const b=e.target.closest('[data-past]');if(b&&!b.disabled)drawChapter(1+Number(b.dataset.past))};
 $('archiveCard').onclick=e=>{const b=e.target.closest('[data-scene]');if(b)drawChapter(chapterShown,+b.dataset.scene)};
+$('chooseStory').onclick=()=>beginCampaign(!!getSlot());
 $('newStory').onclick=()=>beginCampaign(false);$('resumeStory').onclick=()=>beginCampaign(true);
 $('openAwards').onclick=()=>awards(true);$('runAwards').onclick=()=>awards(false);
 $('finalAwards').onclick=()=>awards(false);
@@ -895,11 +902,14 @@ function updateCampaign(s,was){
  const unlocked=extrasUnlocked(saga.get());
  if(!justResumed&&!newRun&&s.stage>was.stage)pendingChapter=s.stage;
  if(newRun&&!justResumed)pendingChapter=0;
- persistRun();setStatus('個人劇情',true);
+ persistRun();setStatus('劇情闖關',true);
+ if(final||newRun)history.replaceState(null,'',location.pathname+(final?'?practice=1':'?story=1'));
+ $('retry').textContent='重玩第 1 關';
+ $('exit').title=final?'回到單人修練':saveOk?'存檔並離開':'離開';
  $('roomCode').textContent=final?'戰果':'第 '+s.stage+' 章';
  $('modeName').textContent='決戰之前';$('bossName').textContent='術式演練';
  $('stage').textContent=c.title;$('meterName').textContent='章節進度';
- $('hitcount').textContent=s.hits+' / 12 題';$('runAwards').hidden=false;
+ $('hitcount').textContent='答對 '+s.hits+' / 12';$('runAwards').hidden=false;
  $('stagesOpen').hidden=true;$('finalAwards').hidden=!final;
  $('runAwards').textContent='成就 '+saga.completed()+'/12';
  $('rebirthSummary').textContent=saveOk&&saga.get().persistent?(final?'已結算':'已存檔'):'暫存中';
@@ -907,8 +917,7 @@ function updateCampaign(s,was){
  $('storyOpen').onclick=()=>showChapter(s.stage);
  $('roundLabel').textContent='特殊劇情 '+unlocked.length+'/6';
  $('finishSolo').textContent='提早結算';$('storyOpen').textContent='章節回顧';
- $('storyCue').hidden=final;$('storyCue').innerHTML=signet(s.stage-1)+'<div><b>'+c.title+'　'+Math.min(3,Math.max(0,s.hits-(s.stage-1)*3))+' / 3</b><span>'+c.lead+'</span></div>';
- $('storyCue').style.setProperty('--ink',c.color);$('storyCue').onclick=()=>showChapter(s.stage);
+ $('storyCue').hidden=final;
  if(fresh.length){
   $('runAwards').classList.add('earned');const label=fresh.map(x=>x.title).join('、');
   $('awardToast').textContent='成就解鎖　'+label+(unlocked.some(r=>fresh.some(b=>b.id===r[0]))?'　✦ 新增特殊劇情':'');
@@ -920,7 +929,7 @@ function updateCampaign(s,was){
   if(s.won)$('outro').innerHTML=signet(3)+'<h3>12.24　前往新宿</h3><p>五條悟赴約的日子到了。同伴為他送行，這次的修練也到了終點。</p><p>下一篇「新宿決戰」由老師開戰，全班一起參戰。</p><a href="?menu=1">回到集合畫面</a>'
  }else if(newRun&&!justResumed&&prefs.chapterAuto)showChapter(1);
  applyFight(s);
- if(pendingChapter&&$('nextQuestion'))$('nextQuestion').textContent='前往第 '+pendingChapter+' 章';
+
 }
 
 // The only sources are the three supplied recordings. Each runs on the same
@@ -1234,7 +1243,7 @@ function applyFight(s){
  stageCast(i,replay?s.lastHit.avatar:s.you.avatar);
  const c=castNotes[i],chapter=1+Math.floor(i/3),j=(i%3)+1;
  $('roomCode').textContent=s.phase==='end'?'戰果':'第 '+chapter+' 章';
- $('storyCue').innerHTML='<span>第 '+chapter+' 章</span><b>'+c[0]+'</b><em>看劇情　›</em>';
+ $('storyCue').innerHTML='<span>第 '+(i+1)+' 關</span><b>'+c[0]+'</b><em>看劇情　›</em>';
  $('storyCue').style.setProperty('--ink',past[chapter-1].color);
  const open=()=>{showChapter(chapter);drawChapter(chapter,j-1);if(replay){const rec=document.createElement('p');rec.className='resolution';rec.textContent=l.yes?c[4]:c[1]+'　／　'+l.counter;$('archiveCard').append(rec)}};
  $('storyCue').onclick=open;$('storyOpen').onclick=open;
@@ -1244,7 +1253,7 @@ function applyFight(s){
  for(const b of $('skillGrid').children)b.disabled=replay||s.you.hp<=0;
  $('autoSkill').disabled=replay||s.you.hp<=0;
  if(replay)$('skillHint').textContent='這次發動　'+(l.counter||l.usedSkill);
- if(!replay)$('eventBanner').textContent=c[0];
+ if(!replay||justResumed)$('eventBanner').textContent=battlePrompt();
  $('thresholds').innerHTML=past.map((v,n)=>'<span class="'+(chapter===n+1?'now':'')+'">'+v.title+'</span>').join('');
  if(s.won&&!document.getElementById('replayFinal')){
   const b=document.createElement('button');b.className='ghost';b.id='replayFinal';b.textContent='重看送行';
@@ -1339,7 +1348,14 @@ modal.addEventListener('close',()=>{if(!session)waiting=false});
 $('dismiss').onclick=leaveModal;
 document.querySelectorAll('.back').forEach(b=>b.onclick=leaveModal);
 $('teacherEntry').onclick=()=>location.assign('https://yuli-shinjuku-manga-raid.chang12.chatgpt.site/?teacher=1');
-$('practiceChoice').onclick=soloMenu;
+$('practiceChoice').onclick=()=>beginCampaign(!!getSlot());
+$('drillChoice').onclick=()=>soloMenu(true);
+$('recordsBtn').onclick=()=>awards(true);
+$('switchStory').onclick=()=>{
+ if(pending||campaign||!solo)return;
+ if(state.round>0&&state.phase!=='end'&&!confirm('這次自由修練不存檔。要離開練習，進入劇情闖關嗎？'))return;
+ location.assign(location.pathname+'?story=1')
+};
 $('guideBtn').onclick=()=>openPanel('guide','玩法說明');
 $('prefs').onclick=()=>openPanel('prefsPanel','畫面與動畫');
 $('donePrefs').onclick=leaveModal;
@@ -1350,6 +1366,7 @@ $('rosterOpen').onclick=()=>openPanel('rosterPanel','術師小隊',true);
 $('studentChoice').onclick=()=>location.assign('https://yuli-shinjuku-manga-raid.chang12.chatgpt.site/');
 document.querySelectorAll('[data-solo]').forEach(b=>b.onclick=()=>{
  if(pending||session)return;
+ history.replaceState(null,'',location.pathname+'?drill=1');
  solo=createPractice(b.dataset.solo);saveSession(solo('join'),'student');
 });
 $('retry').onclick=()=>{if(pending)return;if(campaign)saga.resetRun();command('restart')};
@@ -1357,7 +1374,7 @@ $('finishSolo').onclick=()=>{if(confirm(campaign?'現在結算並結束這份存
 
 $('exit').onclick=()=>{
  if(session?.role==='teacher'&&state?.phase!=='end'&&!confirm('離開教師畫面？戰鬥會繼續。'))return;
- if(solo&&(!campaign||!saveOk)&&state?.phase!=='end'&&!confirm('離開會清除這次修練的紀錄。確定離開？'))return;
+ if(solo&&(!campaign||!saveOk)&&state?.round>0&&state.phase!=='end'&&!confirm('離開會清除這次修練的紀錄。確定離開？'))return;
  if(!solo)try{sessionStorage.removeItem('shinjuku-manga-raid')}catch{}
  location.replace(location.pathname+(campaign?'?practice=1':'?menu=1'))
 };
@@ -1391,7 +1408,7 @@ async function command(action,data={},setupRole=null){
 }
 let pollBusy=false;
 function setStatus(label,live=false){$('status').textContent=label;$('status').classList.toggle('live',live)}
-async function poll(){if(!solo&&!demoRunning)setStatus('單人修練',true)}
+async function poll(){if(!solo&&!demoRunning)setStatus('選擇模式',true)}
 function loopPoll(){poll().finally(()=>setTimeout(loopPoll,document.hidden?11000:session?.role==='teacher'?1600:2400+Math.random()*1000))}
 function displayQuestion(q,answered){
  if(!q)return;
@@ -1421,6 +1438,15 @@ function displayQuestion(q,answered){
   const replay=document.createElement('button');replay.id='replayMove';replay.className='ghost';replay.textContent='重播招式';
   replay.onclick=()=>{closeComic();lastMove=l.counter||l.usedSkill||'咒力打擊';if(campaign)stageCast(l.encounter,state.lastHit.avatar);announce(l.yes?(l.black?'黑閃・':'')+lastMove:lastMove,l.yes?l.black?'black':'hit':'enemy',1650)};
   $('feedback').append(replay);
+  if(campaign){
+   const headline=$('feedback').querySelector('b');
+   headline.textContent='第 '+(l.encounter+1)+' 關'+(l.yes?'通過':'答錯')+'　'+(l.yes?(l.black?'黑閃・':'')+l.usedSkill+' ＋'+l.damage:l.counter+'　HP −'+l.lost);
+   if($('nextQuestion'))$('nextQuestion').textContent=nextStep(l);
+  }
+  if(solo&&(state.you.hp<=0||matchMedia('(max-width:659px)').matches)){
+   const target=state.you.hp>0?$('nextQuestion'):$('dead');
+   requestAnimationFrame(()=>{if(showing?.last===l&&!modal.open&&target?.getBoundingClientRect().bottom>innerHeight)target.scrollIntoView({block:'nearest'})})
+  }
  }
 }
 function nextQuestion(){
@@ -1484,12 +1510,14 @@ function setState(s){if(!s)return;if(state&&(s.game<state.game||(s.game===state.
  const was=state;state=s;const final=s.phase==='end',me=s.you,teacher=session.role==='teacher';document.body.classList.toggle('soloPlay',!!solo);document.body.classList.toggle('playing',!teacher&&!final);positionPlayActions();show('gamePanel',true);show('exit',true);show('teacherEntry',false);show('battlePreview',false);if(demoRunning)stopDemo();
  if(was&&s.game!==was.game){window.scrollTo(0,0);showing=null;lastRecorded='';lastQuestion='';mistakes=[];leaveModal()}
  show('finishSolo',!!solo&&!final);show('retry',!!solo&&final);show('rosterOpen',!solo);
- setStatus(solo?'單人修練':teacher?'教師連線中':'共鬥中',true);
- $('meterName').textContent=solo?'修練進度':'全場命中';
+ setStatus(solo?'自由修練':teacher?'教師連線中':'共鬥中',true);
+ $('meterName').textContent=solo?'自由修練':'全場命中';
+ $('switchStory').hidden=!solo||campaign;
+ if(solo&&!campaign)$('switchStory').textContent=getSlot()?'繼續劇情 →':'劇情闖關 →';
  $('modeName').textContent=solo?'修練':'數學術式';
  if(solo)$('gateIntro').textContent='每答對 3 題推進一個階段。答對 12 題即通關。';
  $('roomCode').textContent=final?'戰鬥已結算':teacher?'戰鬥監控':'術師 '+session.seat;$('roundLabel').textContent=s.round+' 次全場作答';$('clockLabel').textContent=teacher?'全場作答':'我的題次';$('clock').textContent=teacher?s.round:me?.number??'--';
- $('bossName').textContent='兩面宿儺';$('stage').textContent='0'+visualStage+'・'+stageNames[visualStage-1];$('hitcount').textContent=s.hits+' / '+s.target+' 命中';$('rebirthSummary').textContent='全場轉生 '+(s.rebirths||0)+' 次';$('bossfill').style.width=Math.min(100,s.hits/s.target*100)+'%';const gs=s.gates||DEFAULT_GATES;$('thresholds').innerHTML='<span>初始</span>'+gs.map((g,i)=>'<span>'+['Ⅱ','Ⅲ','Ⅳ'][i]+' '+(g.hits?g.hits+' 擊':'')+(g.rebirths?' / '+g.rebirths+' 生':'')+'</span>').join('')+'<span>目標 '+s.target+'</span>';const ticks=$('bossline').querySelectorAll('em');gs.forEach((g,i)=>{ticks[i].style.display=g.hits&&g.hits<=s.target?'block':'none';ticks[i].style.left=Math.min(100,(g.hits||0)/s.target*100)+'%'})
+ $('bossName').textContent='兩面宿儺';$('stage').textContent='0'+visualStage+'・'+stageNames[visualStage-1];$('hitcount').textContent=s.hits+' / '+s.target+' 命中';$('rebirthSummary').textContent='全場轉生 '+(s.rebirths||0)+' 次';$('bossfill').style.width=Math.min(100,s.hits/s.target*100)+'%';const gs=s.gates||DEFAULT_GATES;$('thresholds').innerHTML='<span>初始</span>'+gs.map((g,i)=>'<span>'+['Ⅱ','Ⅲ','Ⅳ'][i]+' '+(g.hits?g.hits+' 擊':'')+(g.rebirths?' / '+g.rebirths+' 生':'')+'</span>').join('')+'<span>目標 '+s.target+'</span>';const ticks=$('bossline').querySelectorAll('.bossbar > em');gs.forEach((g,i)=>{ticks[i].style.display=g.hits&&g.hits<=s.target?'block':'none';ticks[i].style.left=Math.min(100,(g.hits||0)/s.target*100)+'%'})
  show('lobby',teacher&&!final);show('questionArea',!teacher&&!final&&!!s.question);show('settlement',final);show('teacherTools',teacher&&!final);show('restart',teacher&&final);show('restartGateDetails',teacher&&final);if(teacher&&final&&(!was||was.phase!=='end'))gateInputs('nextGates',s.gates,s.gateMode,s.reviveLimit,s.finalRecovery);show('personal',!teacher&&!final);
  $('lobbyPlayers').innerHTML='<div class="statTiles"><div><b>'+s.online+'</b><span>在線術師</span></div><div><b>'+s.hits+'</b><span>有效命中</span></div><div><b>'+s.totalDamage+'</b><span>總傷害</span></div><div><b>'+s.round+'</b><span>累計作答</span></div><div><b>'+(s.rebirths||0)+'</b><span>累計轉生</span></div><div><b>'+s.stage+' / 4</b><span>首領型態</span></div></div>'+(s.hits>=s.target?'<p class="victoryNote">共同命中已達標！繼續推進至最終型態即可自動勝利。</p>':'<p class="muted">每位學生依自己的進度作答，教師無須控制回合。</p>');
 if(solo){$('roomCode').textContent=final?'戰果':s.mode==='mix'?'混合':s.mode;$('roundLabel').textContent=s.round+' 次作答';$('rebirthSummary').textContent='轉生 '+s.rebirths+' 次'}
@@ -1534,7 +1562,7 @@ function announce(msg,type,duration){
   },duration*Math.max(.06,moves[key][1]-.25));
   setTimeout(()=>{if(token===combatToken)$('hitWord').textContent=''},duration*.9)
  }
- setTimeout(()=>{if(token===combatToken&&!demoRunning)$('eventBanner').textContent=state?.phase==='end'?(state.won?'全場勝利':'戰鬥已結算'):'雙方對峙・準備下一擊'},duration+60)}
+ setTimeout(()=>{if(token===combatToken&&!demoRunning)$('eventBanner').textContent=state?.phase==='end'?(state.won?'全場勝利':'戰鬥已結算'):campaign?battlePrompt():'雙方對峙・準備下一擊'},duration+60)}
 function afterBattle(fn,ms){const token=combatToken;setTimeout(()=>{if(token===combatToken&&prefs.autoStory&&!modal.open)fn()},Math.max(ms,eventUntil-performance.now()+55))}
 function renderLearning(s,me,teacher){let units=s.unitStats||[],sum=s.round?Math.round(s.hits/s.round*100):0;const unitCards=units.length?units.map(u=>{const rate=u.total?Math.round(u.correct/u.total*100):0;return '<div class="unitResult"><div><b>'+esc(u.unit)+'</b><span>'+u.correct+'/'+u.total+' · '+rate+'%</span></div><div class="unitTrack"><i style="width:'+rate+'%"></i></div></div>'}).join(''):'<p class="muted">沒有可用的單元作答統計。</p>';let individual=me?'<div class="gradeBadge"><span>個人咒術師評鑑</span><strong>'+esc(me.rank)+'</strong><div>'+me.correct+' 題答對 · '+me.accuracy+'% 正確率 · 轉生 '+me.rebirth+' 次</div></div>':'<div class="gradeBadge"><span>全班學習總結</span><strong>'+sum+'% 正確率</strong><div>'+s.hits+' 題答對 · '+(s.round-s.hits)+' 題待再練習</div></div>';
  let weakness=units.filter(u=>u.total).sort((a,b)=>a.correct/a.total-b.correct/b.total)[0],hint=weakness?(weakness.correct/weakness.total<.8?'建議再練習：'+weakness.unit+'。':'已作答單元表現穩定，可進一步挑戰變化題。'):'完成更多題目即可累積學習紀錄。';
@@ -4803,8 +4831,10 @@ function start(){
  const url=new URLSearchParams(location.search);
  if(url.get('preview')==='1'){
   $('battlePreview').click();
- }else if(url.get('practice')==='1'){
-  homeRain();soloMenu()
+ }else if(url.get('story')==='1'){
+  beginCampaign(!!getSlot())
+ }else if(url.get('practice')==='1'||url.get('drill')==='1'){
+  homeRain();soloMenu(url.get('drill')==='1')
  }else if(saved?.token&&(!teacherMode||saved.role==='teacher')){
    session=saved;waiting=false;enterRaid();show('exit',true);setStatus('重新連線中…')
  }else{
@@ -4813,6 +4843,33 @@ function start(){
   else waiting=!new URLSearchParams(location.search).has('menu')
  }
  poll()
+}
+// Single-player actions use the same saved checkpoint on all entry surfaces.
+function checkpointTitle(saved){
+ const correct=Number(saved?.run?.student?.correct);
+ const i=Number.isInteger(correct)&&correct>=0&&correct<castNotes.length?correct:0;
+ return (i+1)+' 關・'+castNotes[i][1]
+}
+function prepareEntry(){
+ const saved=getSlot();
+ $('studentChoice').before($('practiceChoice'),$('drillChoice'));
+ if(saved){
+  $('storyStart').textContent='繼續劇情';
+  $('storyStartHint').textContent='第 '+checkpointTitle(saved);
+ }
+}
+function nextStep(last){
+ if(!last.yes)return '本關再試・換一題 →';
+ const i=last.encounter+1;
+ if(i>=castNotes.length)return '查看戰果';
+ const label=i===11?'送行五條悟':i===7?'蜘蛛之絲':castNotes[i][1];
+ return '下一關・'+label+' →'
+}
+function battlePrompt(){
+ if(state?.phase==='end')return state.won?'四章通關':'戰鬥已結算';
+ if(state?.you?.hp<=0)return '轉生後繼續本關';
+ if(showing)return showing.last.yes?'已過關・按下一關':'留在本關・換題再試';
+ return '第 '+state.stage+' 章・答對過關'
 }
 // Progress and story belong to the arena. Keep the question panel for maths.
 document.querySelector('.bosslabel').prepend($('storyCue'));
@@ -4864,7 +4921,7 @@ function preparePreviewBar(){
    </button>
    <button id="reelNext" aria-label="下一場" title="下一場">›</button>
   </div>
-  <button id="reelPractice" class="primary">開始答題</button>
+  <button id="reelPractice" class="primary">劇情闖關</button>
   <div class="reelTools"><button id="reelReplay" class="ghost">重播</button></div>
   <dialog id="reelDrawer" aria-labelledby="reelHeading">
    <div class="modalHead"><h2 id="reelHeading">選擇場次</h2><button id="reelClose" aria-label="關閉選單">×</button></div>
@@ -4911,14 +4968,15 @@ function syncPreviewBar(i){
  $('reelIndex').setAttribute('aria-label',number+' '+label+'，開啟列表與說明');
  $('reelIndex').title=label+'　／　列表與說明';
  $('reelHeading').textContent=$(reelTabs[group]).textContent+'　／　'+number;
- $('reelPractice').textContent=getSlot()?'繼續答題':'開始答題';
+ $('reelPractice').textContent=getSlot()?'繼續闖關':'劇情闖關';
  $('reelPractice').title='進入單人修練劇情，從目前的進度開始作答';
  $('reelReplay').title='重播'+(previewCounter?.name||label)
 }
 
+prepareEntry();
 // In this static edition, solo play stays on this origin. Class actions open the live room service.
-$('studentChoice').before($('practiceChoice'));
-$('studentChoice').classList.remove('join');$('practiceChoice').classList.add('join');
+
+
 $('teacherEntry').title='前往共鬥站開戰';
 $('studentChoice').title='前往共鬥站加入班級';
 renderRoster();renderStages();renderStory(null);$('heroBadge').style.backgroundImage=bgArt('gojo1');$('bossBadge').style.backgroundImage=bgArt('sukuna1');

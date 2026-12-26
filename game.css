@@ -976,3 +976,100 @@ body.playing.campaign .bosslabel>b{display:none}
  body.playing #raid .option{min-height:44px}
  body.playing #raid .mv-picture svg{max-height:90px}
 }
+
+/* Keep the route and its consequence visible before the first tap. */
+.home #entryButtons{gap:9px;max-width:94vw}
+#entryButtons .big{height:clamp(66px,9svh,88px);padding:6px 14px;gap:10px;width:clamp(192px,17.5vw,302px)}
+#entryButtons #practiceChoice{width:clamp(230px,20vw,326px)}
+#entryButtons .big>span{display:grid;justify-items:start;gap:4px;line-height:1.24}
+#entryButtons .big small{font-size:clamp(.79rem,.88vw,1rem);letter-spacing:.035em;color:#c0d3ed;font-weight:600}
+#entryButtons .join small{color:#fff1e8}
+#entryButtons .big svg{flex:none}
+#soloForm #newStory{flex:1.4}
+#soloForm #openAwards{flex:1}
+#soloForm #saveNotice{font-size:.83rem;margin:10px 0 16px}
+#soloForm #drillOptions{padding-top:12px;border-top:1px solid var(--line)}
+#drillOptions summary{padding:8px 0;cursor:pointer;font-weight:700;color:#cae6ff}
+#drillOptions summary small{margin-left:12px;color:#b6c4d9;font-weight:500}
+#drillOptions .range{width:100%;margin-top:7px;padding:13px 16px}
+#drillOptions .range:after{content:'→';margin-left:auto;color:#91d6ff}
+#drillOptions .range span{min-width:2.5em}
+#drillOptions .freeHint{font-size:.88rem;color:#bdcce1}
+#soloForm.drilling>:not(#drillOptions,#chooseStory),#soloForm:not(.drilling) #chooseStory{display:none}
+#soloForm.drilling #drillOptions{border:none;padding:0}
+#soloForm.drilling summary{display:none}
+#soloForm:not(.drilling) #drillTitle{display:none}
+#drillTitle{color:#f2cf90;margin:0 0 6px;font-weight:bold}
+#chooseStory{width:100%;margin-top:18px;color:#92deff}
+#switchStory{margin-right:auto;font-size:.83rem;min-height:30px;padding:3px 10px;background:#143452;color:#a2e4ff;border-color:#386283;white-space:nowrap}
+#readActions{position:sticky;bottom:0;z-index:2;padding-block:9px;background:#0c1628}
+#readActions #returnBattle{flex:2.3}
+#readActions button{white-space:nowrap;min-height:44px}
+body.playing.campaign #storyCue em{border-bottom:1px dotted currentColor;color:#a8d8fc}
+body.playing.campaign .bossbar{height:7px;background:#293a54;mask-image:repeating-linear-gradient(to right,#000 0 calc(100% / 12 - 3px),transparent calc(100% / 12 - 3px) calc(100% / 12))}
+body.playing.campaign .bossbar em{display:none!important}
+body.playing.campaign .bossbar i{box-shadow:none}
+body.playing.soloPlay #feedback #nextQuestion{white-space:normal;line-height:1.35;min-height:50px;padding-inline:7px;font-size:1.03rem;font-weight:800}
+body.playing.soloPlay #feedback #replayMove{font-size:.84rem;padding-inline:9px}
+body.playing.soloPlay #feedback p{font-size:.94rem}
+@media(max-width:740px){
+ .home #entryButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(92vw,450px);gap:8px;margin-top:clamp(14px,3.5vh,30px)}
+ #entryButtons .big,#entryButtons #practiceChoice{width:100%;height:60px;padding:4px 6px;gap:7px}
+ #entryButtons #practiceChoice{grid-column:1/-1;height:65px;font-size:1.27rem}
+ #entryButtons #practiceChoice svg{width:26px}
+ #entryButtons #practiceChoice>span{justify-items:center}
+ #entryButtons .big small{font-size:.73rem;letter-spacing:0}
+ .home .homeFoot{gap:4px;bottom:5svh}
+ .home .homeFoot button{padding-inline:7px;font-size:.86rem}
+ #readActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-block:6px}
+ #readActions #returnBattle{grid-column:1/-1;grid-row:1}
+ #readActions button{padding:6px 8px}
+ body.playing.soloPlay #feedback #nextQuestion{font-size:.95rem}
+ body.playing #questionArea:has(#feedback:not(.hidden)) #diagram{order:5}
+ body.playing #feedback #nextQuestion{scroll-margin-bottom:10px}
+}
+@media(max-width:740px) and (max-height:740px){
+ .home .splashContent{transform:translateY(7vh)}
+ .home .homeFoot{bottom:2svh}
+ #entryButtons .big,#entryButtons #practiceChoice{height:54px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .home #entryButtons{display:flex;width:94vw;justify-content:center;gap:4px;margin-top:10px}
+ #entryButtons .big,#entryButtons #practiceChoice{max-width:197px;flex:1;font-size:.95rem;height:48px}
+ #entryButtons .big small{font-size:.69rem}
+ .home .splashContent{transform:translateY(2vh)}
+ .home .homeFoot{bottom:1svh}
+}
+@media(max-width:360px){
+ #entryButtons .big:not(.join) svg{display:none}
+ .home .homeFoot button{letter-spacing:.02em}
+ #soloForm .pastActions{display:grid;grid-template-columns:1fr}
+ body.playing #switchStory{font-size:.76rem;padding-inline:6px}
+}
+
+body:is(.playing,.previewMode) .cameraBar{flex-shrink:0;white-space:nowrap}
+body.playing .shotStatus{min-width:0}
+body.playing .shotStatus #eventBanner{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+body.playing #gamePanel #questionArea #dead{scroll-margin-block:12px}
+@media(max-width:395px){
+ body:is(.playing,.previewMode) .arenaToolbar button{padding-inline:5px}
+ body.playing .shotStatus{font-size:.73rem}
+}
+@media(max-width:355px){
+ body.playing .cameraBar{gap:2px}
+ body.playing .arenaToolbar button{padding-inline:4px;font-size:.74rem}
+ body.playing .shotStatus{font-size:.7rem}
+}
+
+@media(max-width:410px){
+ body.playing.soloPlay header{gap:4px;padding-inline:6px}
+ body.playing.soloPlay .headright{gap:4px}
+ body.playing.soloPlay .headright #status{display:block;white-space:nowrap;font-size:.73rem;letter-spacing:0}
+ body.playing.soloPlay .headright #status:before{margin-right:4px}
+ body.playing.soloPlay header .brandText b{font-size:.82rem;letter-spacing:.02em}
+ body.playing.soloPlay header .brand{gap:5px}
+}
+@media(max-width:348px){
+ body.playing.soloPlay header .brandText{display:none}
+ body.playing.soloPlay #storyCue em{font-size:.69rem}
+}
